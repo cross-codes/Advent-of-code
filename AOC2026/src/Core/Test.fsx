@@ -176,7 +176,7 @@ let private executeSingle (label: string) (expected: string option) (compute: un
     writeColored ConsoleColor.DarkGray $"  [TIME] {formatElapsed elapsed}"
     elapsed
 
-let runUnmodified (solvePart01: string -> 'a) (solvePart02: string -> 'b) =
+let runWithUnmodifiedInput (solvePart01: string -> 'a) (solvePart02: string -> 'b) =
     Console.OutputEncoding <- UTF8Encoding false
     let _, day, scriptArgs = resolveScriptAndDay ()
     let opts = parseOptions scriptArgs
@@ -214,9 +214,9 @@ let runUnmodified (solvePart01: string -> 'a) (solvePart02: string -> 'b) =
 
     writeColored ConsoleColor.Cyan $"[TOTAL] {formatElapsed totalElapsed}"
 
-let runSplit (solvePart01: string array -> 'a) (solvePart02: string array -> 'b) =
+let runWithSplitInput (solvePart01: string array -> 'a) (solvePart02: string array -> 'b) =
     let toLines (raw: string) =
         raw.ReplaceLineEndings(Environment.NewLine).Split Environment.NewLine
         |> Array.filter (fun line -> not (String.IsNullOrWhiteSpace line))
 
-    runUnmodified (toLines >> solvePart01) (toLines >> solvePart02)
+    runWithUnmodifiedInput (toLines >> solvePart01) (toLines >> solvePart02)

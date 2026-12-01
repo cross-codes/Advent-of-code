@@ -19,4 +19,4 @@ static int SolvePart02(string[] input) =>
         .Select(pair => pair.Key)
         .Aggregate((acc, id) => acc * id);
 
-Test.RunSplit(SolvePart01, SolvePart02);
+Test.RunWithSplitInput(SolvePart01, SolvePart02);

@@ -76,9 +76,7 @@ if (runAllDays && dayTarget is null) {
     foreach (string file in dayFiles) {
         int code = RunFile(Path.GetFileName(file), file, [.. forwardedArgs]);
         Console.WriteLine("-----------------------");
-        if (code != 0) {
-            return code;
-        }
+        if (code != 0) return code;
     }
     return 0;
 }
@@ -102,9 +100,7 @@ if (matches.Count == 0) {
 
 foreach (string file in matches) {
     int code = RunFile(Path.GetFileName(file), file, [.. forwardedArgs]);
-    if (code != 0) {
-        return code;
-    }
+    if (code != 0) return code;
 }
 
 return 0;

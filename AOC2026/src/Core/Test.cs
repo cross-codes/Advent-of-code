@@ -18,7 +18,7 @@ static partial class Test {
     public static string FormatElapsed(TimeSpan elapsed) =>
         $"{elapsed.TotalSeconds:F6} s | {elapsed.TotalMicroseconds:F2} us | {elapsed.TotalNanoseconds:F0} ns";
 
-    public static void RunSplit<T1, T2>(
+    public static void RunWithSplitInput<T1, T2>(
         Func<string[], T1> solvePart01,
         Func<string[], T2> solvePart02,
         [CallerFilePath] string callerPath = ""
@@ -28,10 +28,10 @@ static partial class Test {
                 .Split(Environment.NewLine)
                 .Where(line => !string.IsNullOrWhiteSpace(line))];
 
-        RunUnmodified(raw => solvePart01(ToLines(raw)), raw => solvePart02(ToLines(raw)), callerPath);
+        RunWithUnmodifiedInput(raw => solvePart01(ToLines(raw)), raw => solvePart02(ToLines(raw)), callerPath);
     }
 
-    public static void RunUnmodified<T1, T2>(
+    public static void RunWithUnmodifiedInput<T1, T2>(
         Func<string, T1> solvePart01,
         Func<string, T2> solvePart02,
         [CallerFilePath] string callerPath = ""
