@@ -12,7 +12,7 @@ static class FileReader {
     public static string CasesPath(int day) => Path.Combine(CasesDir, $"day{day:D2}.txt");
 
     public static string ReadText(int day) =>
-        File.ReadAllText(InputPath(day)).Trim();
+        File.ReadAllText(InputPath(day));
 
     public static string[] ReadLines(int day) =>
         [.. File.ReadAllLines(InputPath(day)).Where(line => !string.IsNullOrWhiteSpace(line))];

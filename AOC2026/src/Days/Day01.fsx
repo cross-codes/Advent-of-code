@@ -19,4 +19,4 @@ let solvePart02 (input: string array) =
     |> Array.map fst
     |> Array.reduce (*)
 
-Test.run solvePart01 solvePart02
+Test.runSplit solvePart01 solvePart02
