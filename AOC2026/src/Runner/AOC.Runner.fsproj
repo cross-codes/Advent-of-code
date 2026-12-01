@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>AoC.Runner</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\AoC.Core.fsproj"></ProjectReference>
+    <ProjectReference Include="AoC.Runner.csproj"></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Combinatorics" Version="2.0.0"></PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Day01.fs"></Compile>
+    <Compile Include="Program.fs"></Compile>
+  </ItemGroup>
+</Project>
