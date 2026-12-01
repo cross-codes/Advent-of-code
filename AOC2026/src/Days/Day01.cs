@@ -1,5 +1,5 @@
 #!/usr/bin/env dotnet
-#:include ../Core/Test.cs
+#:include ../Core/Runner.cs
 
 static int SolvePart01(string[] input) =>
     input
@@ -19,4 +19,4 @@ static int SolvePart02(string[] input) =>
         .Select(pair => pair.Key)
         .Aggregate((acc, id) => acc * id);
 
-Test.RunWithSplitInput(SolvePart01, SolvePart02);
+Runner.RunWithSplitInput(SolvePart01, SolvePart02);

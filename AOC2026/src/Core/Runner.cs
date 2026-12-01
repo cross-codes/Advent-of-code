@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
-static partial class Test {
+static partial class Runner {
     readonly record struct TestCase(string Name, int Part, string Input, string Expected);
 
     enum RunMode { All, SamplesOnly, InputOnly }

@@ -1,5 +1,5 @@
 #!/usr/bin/env -S dotnet fsi
-#load "../Core/Test.fsx"
+#load "../Core/Runner.fsx"
 
 let solvePart01 (input: string array) =
     input
@@ -19,4 +19,4 @@ let solvePart02 (input: string array) =
     |> Array.map fst
     |> Array.reduce ( * )
 
-Test.runWithSplitInput solvePart01 solvePart02
+Runner.runWithSplitInput solvePart01 solvePart02
