@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>AOC.Core.Shared</AssemblyName>
-  </PropertyGroup>
-</Project>
