@@ -1,0 +1,11 @@
+@input_1
+vbgyor
+
+@expected_1
+30
+
+@input_2
+vrvbvg
+
+@expected_2
+33
