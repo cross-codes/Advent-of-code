@@ -7,28 +7,27 @@ open System.Text
 open System.Text.RegularExpressions
 open AOC.Core.Utils
 
-type private TestCase = {
-    Name: string
-    Part: int
-    Input: string
-    Expected: string
-}
+type private TestCase =
+    {
+        Name: string
+        Part: int
+        Input: string
+        Expected: string
+    }
 
 type private RunMode =
     | All
     | SamplesOnly
     | InputOnly
 
-type private RunOptions = {
-    Mode: RunMode
-    From: string option
-}
+type private RunOptions = { Mode: RunMode; From: string option }
 
 let formatElapsed (elapsed: TimeSpan) =
     $"{elapsed.TotalSeconds:F6} s | {elapsed.TotalMicroseconds:F2} us | {elapsed.TotalNanoseconds:F0} ns"
 
 let private resolveScriptAndDay () =
     let rawArgs = Environment.GetCommandLineArgs()
+
     let scriptIdx =
         rawArgs
         |> Array.tryFindIndex (fun a -> a.EndsWith(".fsx", StringComparison.OrdinalIgnoreCase))
@@ -52,17 +51,20 @@ let private parseOptions (args: string list) =
         | "--all" :: rest -> loop { opts with Mode = All } rest
         | "--from" :: marker :: rest -> loop { opts with From = Some marker } rest
         | [ "--from" ] -> invalidArg "args" "Missing value for --from"
-        | unknown :: _ -> invalidArg "args" $"Unknown flag: {unknown}. Supported flags: --samples, --input, --from, --all"
+        | unknown :: _ ->
+            invalidArg "args" $"Unknown flag: {unknown}. Supported flags: --samples, --input, --from, --all"
 
     loop { Mode = All; From = None } args
 
-let private sectionRegex = Regex(@"^@(input|expected)_([12])\s*$", RegexOptions.IgnoreCase)
+let private sectionRegex =
+    Regex(@"^@(input|expected)_([12])\s*$", RegexOptions.IgnoreCase)
 
 let private parseCases (day: int) (opts: RunOptions) : TestCase list =
     match FileReader.tryReadCases day with
     | None -> []
     | Some raw ->
-        let mutable lines = raw.ReplaceLineEndings(Environment.NewLine).Split Environment.NewLine
+        let mutable lines =
+            raw.ReplaceLineEndings(Environment.NewLine).Split Environment.NewLine
 
         match opts.From with
         | Some marker ->
@@ -86,22 +88,27 @@ let private parseCases (day: int) (opts: RunOptions) : TestCase list =
             | None -> ()
             | Some(kind, part) ->
                 let mutable startIdx = 0
+
                 while startIdx < buffer.Count && String.IsNullOrWhiteSpace buffer.[startIdx] do
                     startIdx <- startIdx + 1
 
                 let mutable endIdx = buffer.Count - 1
+
                 while endIdx >= startIdx && String.IsNullOrWhiteSpace buffer.[endIdx] do
                     endIdx <- endIdx - 1
 
                 let content =
-                    if endIdx < startIdx then ""
-                    else String.Join(Environment.NewLine, buffer.GetRange(startIdx, endIdx - startIdx + 1))
+                    if endIdx < startIdx then
+                        ""
+                    else
+                        String.Join(Environment.NewLine, buffer.GetRange(startIdx, endIdx - startIdx + 1))
 
                 sections.Add(kind, part, content)
                 buffer.Clear()
 
         for line in lines do
             let m = sectionRegex.Match line
+
             if m.Success then
                 flush ()
                 let kind = m.Groups.[1].Value.ToLowerInvariant()
@@ -114,6 +121,7 @@ let private parseCases (day: int) (opts: RunOptions) : TestCase list =
 
         let rawPairs = ResizeArray<int * string * string>()
         let mutable i = 0
+
         while i < sections.Count do
             match sections.[i] with
             | "input", part, input ->
@@ -132,10 +140,7 @@ let private parseCases (day: int) (opts: RunOptions) : TestCase list =
                 invalidOp $"Found @expected_{part} without a preceding @input_{part} in Cases/day{day:D2}.txt"
             | _ -> i <- i + 1
 
-        let totalPerPart =
-            rawPairs
-            |> Seq.countBy (fun (part, _, _) -> part)
-            |> dict
+        let totalPerPart = rawPairs |> Seq.countBy (fun (part, _, _) -> part) |> dict
 
         let seenPerPart = Collections.Generic.Dictionary<int, int>()
 
@@ -147,11 +152,20 @@ let private parseCases (day: int) (opts: RunOptions) : TestCase list =
                     | false, _ -> 1
 
                 seenPerPart.[part] <- count
-                let name =
-                    if totalPerPart.[part] > 1 then $"Sample Part {part} #{count}"
-                    else $"Sample Part {part}"
 
-                yield { Name = name; Part = part; Input = input; Expected = expected }
+                let name =
+                    if totalPerPart.[part] > 1 then
+                        $"Sample Part {part} #{count}"
+                    else
+                        $"Sample Part {part}"
+
+                yield
+                    {
+                        Name = name
+                        Part = part
+                        Input = input
+                        Expected = expected
+                    }
         ]
 
 let private writeColored (color: ConsoleColor) (text: string) =
@@ -166,12 +180,10 @@ let private executeSingle (label: string) (expected: string option) (compute: un
     let actual = string actualObj
 
     match expected with
-    | None | Some "-" ->
-        writeColored ConsoleColor.White $"[OUT]  {label} => {actual}"
-    | Some exp when actual = exp ->
-        writeColored ConsoleColor.Green $"[PASS] {label} => {actual}"
-    | Some exp ->
-        writeColored ConsoleColor.Red $"[FAIL] {label} => found {actual}, expected {exp}"
+    | None
+    | Some "-" -> writeColored ConsoleColor.White $"[OUT]  {label} => {actual}"
+    | Some exp when actual = exp -> writeColored ConsoleColor.Green $"[PASS] {label} => {actual}"
+    | Some exp -> writeColored ConsoleColor.Red $"[FAIL] {label} => found {actual}, expected {exp}"
 
     writeColored ConsoleColor.DarkGray $"  [TIME] {formatElapsed elapsed}"
     elapsed
@@ -188,29 +200,37 @@ let runWithUnmodifiedInput (solvePart01: string -> 'a) (solvePart02: string -> '
         | _ -> failwith $"Unknown part: {part}"
 
     let mutable totalElapsed = TimeSpan.Zero
+
     let cases =
         match opts.Mode with
-        | All | SamplesOnly -> parseCases day opts
+        | All
+        | SamplesOnly -> parseCases day opts
         | InputOnly -> []
 
     for tc in cases do
-        totalElapsed <- totalElapsed + executeSingle tc.Name (Some tc.Expected) (fun () -> dispatch tc.Part tc.Input)
+        totalElapsed <-
+            totalElapsed
+            + executeSingle tc.Name (Some tc.Expected) (fun () -> dispatch tc.Part tc.Input)
 
     let runRealInput =
         match opts.Mode with
-        | All | InputOnly -> File.Exists(FileReader.inputPath day)
+        | All
+        | InputOnly -> File.Exists(FileReader.inputPath day)
         | SamplesOnly -> false
 
     if runRealInput then
         let rawInput = FileReader.readText day
+
         let startPart =
             if opts.From.IsSome && not cases.IsEmpty then
                 cases |> List.map (fun c -> c.Part) |> List.min
             else
                 1
 
-        for part in [ startPart .. 2 ] do
-            totalElapsed <- totalElapsed + executeSingle $"Input Part {part}" None (fun () -> dispatch part rawInput)
+        for part in [ startPart..2 ] do
+            totalElapsed <-
+                totalElapsed
+                + executeSingle $"Input Part {part}" None (fun () -> dispatch part rawInput)
 
     writeColored ConsoleColor.Cyan $"[TOTAL] {formatElapsed totalElapsed}"
 

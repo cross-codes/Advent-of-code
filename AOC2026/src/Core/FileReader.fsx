@@ -4,15 +4,19 @@ open System
 open System.IO
 
 module FileReader =
-    let private repoRoot = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
+    let private repoRoot =
+        Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
+
     let inputsDir = Path.Combine(repoRoot, "Inputs")
     let casesDir = Path.Combine(repoRoot, "Cases")
 
-    let inputPath (day: int) = Path.Combine(inputsDir, $"day{day:D2}.txt")
-    let casesPath (day: int) = Path.Combine(casesDir, $"day{day:D2}.txt")
+    let inputPath (day: int) =
+        Path.Combine(inputsDir, $"day{day:D2}.txt")
 
-    let readText (day: int) : string =
-        File.ReadAllText(inputPath day).Trim()
+    let casesPath (day: int) =
+        Path.Combine(casesDir, $"day{day:D2}.txt")
+
+    let readText (day: int) : string = File.ReadAllText(inputPath day).Trim()
 
     let readLines (day: int) : string array =
         File.ReadAllLines(inputPath day)
@@ -24,4 +28,8 @@ module FileReader =
 
     let tryReadCases (day: int) : string option =
         let path = casesPath day
-        if File.Exists path then Some(File.ReadAllText path) else None
+
+        if File.Exists path then
+            Some(File.ReadAllText path)
+        else
+            None
