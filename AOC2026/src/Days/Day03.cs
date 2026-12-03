@@ -27,6 +27,7 @@ static int SolvePart02(string[] grid)
                     for (int dx = 1; x + dx < m; dx++)
                         if (grid[y + dy][x + dx] == '#')
                             if (y + dy + dx < n && x + dx - dy >= 0 && grid[y + dy + dx][x + dx - dy] == '#' && y + dx < n && x - dy >= 0 && grid[y + dx][x - dy] == '#') cnt += 1;
+
     return cnt;
 }
 
