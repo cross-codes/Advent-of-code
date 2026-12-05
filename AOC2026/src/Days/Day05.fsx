@@ -57,13 +57,13 @@ let parseButton (button: string) =
         failwith "Missing []"
 
 let solvePart01 (input: string) =
-    let button = input.Split ' ' |> Array.map parseButton
+    let buttons = input.Split ' ' |> Array.map parseButton
 
     let results =
         [|
-            for btn1 in button do
-                for btn2 in button do
-                    for btn3 in button do
+            for btn1 in buttons do
+                for btn2 in buttons do
+                    for btn3 in buttons do
                         yield 0 |> btn1.Apply |> btn2.Apply |> btn3.Apply
         |]
 
