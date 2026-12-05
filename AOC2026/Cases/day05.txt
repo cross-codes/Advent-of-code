@@ -1,0 +1,11 @@
+@input_1
+[9] [*9] [/2] [1->9] [oct] [bksp]
+
+@expected_1
+4268
+
+@input_2
+[9] [*9] [/2] [1->9] [oct] [bksp]
+
+@expected_2
+35332647
