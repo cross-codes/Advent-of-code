@@ -41,8 +41,7 @@ static int SolvePart01(string[] input)
         }
     }
 
-    foreach (int u in G.Keys) if (G[u].Count == 4) return u;
-
+    return G.First(pair => pair.Value.Count == 4).Key;
     throw new UnreachableException();
 
     bool OneLayerLeft()
