@@ -87,10 +87,13 @@ static (double, double) SolvePart02(string[] input)
     (int y, int x) c2 = GetCoordinatesOf(2);
     (int y, int x) c3 = GetCoordinatesOf(3);
 
+#if SAMPLE_RUN
+    (double a, double b, double tx, double c, double d, double ty) = GetAffineTransformCoefficients((c1.x, c1.y, 11, 20), (c2.x, c2.y, 10, 22), (c3.x, c3.y, 12, 20));
+    (int y, int x) old = GetCoordinatesOf(7);
+#else
     (double a, double b, double tx, double c, double d, double ty) = GetAffineTransformCoefficients((c1.x, c1.y, 47, 30), (c2.x, c2.y, 29, 59), (c3.x, c3.y, 56, 35));
-
     (int y, int x) old = GetCoordinatesOf(2026);
-
+#endif
     return (a * old.x + b * old.y + tx, c * old.x + d * old.y + ty);
 
     (int, int) GetCoordinatesOf(int u)

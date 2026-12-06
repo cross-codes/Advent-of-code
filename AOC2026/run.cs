@@ -17,13 +17,33 @@ var dayFiles = Directory.EnumerateFiles(daysDir)
 static string FormatElapsed(TimeSpan elapsed) =>
     $"{elapsed.TotalSeconds:F6} s | {elapsed.TotalMicroseconds:F2} us | {elapsed.TotalNanoseconds:F0} ns";
 
-static int RunFile(string label, string filePath, ReadOnlySpan<string> extraArgs) {
+static int RunFile(string label, string filePath, ReadOnlySpan<string> extraArgs)
+{
+    bool hasExplicitMode = extraArgs.Contains("--samples") || extraArgs.Contains("--input");
+
+    if (!hasExplicitMode)
+    {
+        string[] baseArgs = [.. extraArgs.ToArray().Where(a => a != "--all")];
+
+        int sampleExit = RunSinglePass($"{label} [samples]", filePath, [.. baseArgs, "--samples"], defineSamples: true);
+        if (sampleExit != 0) return sampleExit;
+
+        return RunSinglePass($"{label} [input]", filePath, [.. baseArgs, "--input"], defineSamples: false);
+    }
+
+    return RunSinglePass(label, filePath, extraArgs, defineSamples: extraArgs.Contains("--samples"));
+}
+
+static int RunSinglePass(string label, string filePath, ReadOnlySpan<string> runArgs, bool defineSamples)
+{
     long start = Stopwatch.GetTimestamp();
     bool isFsharp = filePath.EndsWith(".fsx", StringComparison.OrdinalIgnoreCase);
 
-    ProcessStartInfo psi = isFsharp
-        ? new("dotnet", ["fsi", filePath, .. extraArgs])
-        : new("dotnet", ["run", filePath, "--", .. extraArgs]);
+    List<string> dotnetArgs = isFsharp
+        ? [.. defineSamples ? (string[])["fsi", "--define:SAMPLE_RUN"] : ["fsi"], filePath, .. runArgs]
+        : [.. defineSamples ? (string[])["run", "-p:DefineConstants=SAMPLE_RUN"] : ["run"], filePath, "--", .. runArgs];
+
+    ProcessStartInfo psi = new("dotnet", dotnetArgs);
 
     using var proc = Process.Start(psi)!;
     proc.WaitForExit();
@@ -33,12 +53,15 @@ static int RunFile(string label, string filePath, ReadOnlySpan<string> extraArgs
     return proc.ExitCode;
 }
 
+
 bool runAllDays = false;
 string? dayTarget = null;
 List<string> forwardedArgs = [];
 
-for (int i = 0; i < args.Length; i++) {
-    switch (args[i]) {
+for (int i = 0; i < args.Length; i++)
+{
+    switch (args[i])
+    {
         case "--all":
             runAllDays = true;
             forwardedArgs.Add("--all");
@@ -54,11 +77,13 @@ for (int i = 0; i < args.Length; i++) {
             Console.WriteLine("Missing value for --from");
             return 1;
         default:
-            if (args[i].StartsWith('-')) {
+            if (args[i].StartsWith('-'))
+            {
                 Console.WriteLine($"Unknown flag: {args[i]}. Supported flags: --samples, --input, --from, --all");
                 return 1;
             }
-            if (dayTarget is not null) {
+            if (dayTarget is not null)
+            {
                 Console.WriteLine($"Unexpected extra argument: {args[i]}");
                 return 1;
             }
@@ -67,13 +92,16 @@ for (int i = 0; i < args.Length; i++) {
     }
 }
 
-if (runAllDays && dayTarget is null) {
-    if (dayFiles.Count == 0) {
+if (runAllDays && dayTarget is null)
+{
+    if (dayFiles.Count == 0)
+    {
         Console.WriteLine("No day files found in src/Days");
         return 1;
     }
 
-    foreach (string file in dayFiles) {
+    foreach (string file in dayFiles)
+    {
         int code = RunFile(Path.GetFileName(file), file, [.. forwardedArgs]);
         Console.WriteLine("-----------------------");
         if (code != 0) return code;
@@ -81,7 +109,8 @@ if (runAllDays && dayTarget is null) {
     return 0;
 }
 
-if (dayTarget is null) {
+if (dayTarget is null)
+{
     Console.WriteLine("Usage: ./run.cs <day01 | 1 | --all> [--samples | --input | --from <marker> | --all]");
     return 1;
 }
@@ -93,12 +122,14 @@ var matches = dayFiles
              || string.Equals(Path.GetFileNameWithoutExtension(f), normalized, StringComparison.OrdinalIgnoreCase))
     .ToList();
 
-if (matches.Count == 0) {
+if (matches.Count == 0)
+{
     Console.WriteLine($"Unknown day: {dayTarget}");
     return 1;
 }
 
-foreach (string file in matches) {
+foreach (string file in matches)
+{
     int code = RunFile(Path.GetFileName(file), file, [.. forwardedArgs]);
     if (code != 0) return code;
 }
