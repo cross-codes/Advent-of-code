@@ -5,7 +5,7 @@
 using System.Diagnostics;
 using MathNet.Numerics.LinearAlgebra;
 
-static int SolvePart01(string[] input)
+static Dictionary<int, HashSet<int>> GetAdjacencyMap(string[] input)
 {
     Dictionary<int, HashSet<int>> G = [];
     foreach (string line in input)
@@ -21,6 +21,13 @@ static int SolvePart01(string[] input)
             setV.Add(u);
         }
     }
+
+    return G;
+}
+
+static int SolvePart01(string[] input)
+{
+    var G = GetAdjacencyMap(input);
 
     while (!OneLayerLeft())
     {
@@ -48,20 +55,7 @@ static int SolvePart01(string[] input)
 
 static (double, double) SolvePart02(string[] input)
 {
-    Dictionary<int, HashSet<int>> G = [];
-    foreach (string line in input)
-    {
-        string[] parts = line.Split('-');
-        int u = int.Parse(parts[0]);
-        if (!G.TryGetValue(u, out var setU)) G[u] = setU = [];
-
-        foreach (int v in parts[1].Split(',').Select(int.Parse))
-        {
-            setU.Add(v);
-            if (!G.TryGetValue(v, out var setV)) G[v] = setV = [];
-            setV.Add(u);
-        }
-    }
+    var G = GetAdjacencyMap(input);
 
     int n = (int)Math.Sqrt(G.Count);
     int[,] lighting = new int[n, n];
