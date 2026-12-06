@@ -2,7 +2,6 @@
 #:include ../Core/Runner.cs
 #:package MathNet.Numerics@*
 
-using System.Diagnostics;
 using MathNet.Numerics.LinearAlgebra;
 
 static Dictionary<int, HashSet<int>> GetAdjacencyMap(string[] input)
@@ -42,7 +41,6 @@ static int SolvePart01(string[] input)
     }
 
     return G.First(pair => pair.Value.Count == 4).Key;
-    throw new UnreachableException();
 
     bool OneLayerLeft()
     {
