@@ -23,7 +23,7 @@ let ctx = new Context()
 let var (name: string) = ctx.MkRealConst name
 let real (n: int) = ctx.MkReal n
 
-let (==) (a: Expr) (b: Expr) = ctx.MkEq(a, b)
+let (=.) (a: Expr) (b: Expr) = ctx.MkEq(a, b)
 let (+.) (a: ArithExpr) (b: int) = ctx.MkAdd(a, ctx.MkReal b)
 let (/.) (a: ArithExpr) (b: int) = ctx.MkDiv(a, ctx.MkReal b)
 
@@ -51,17 +51,17 @@ let solvePart01 (input: string[]) =
 
     for item in instructions do
         match item with
-        | At(source, x, _) -> solverX.Add(var source == real x)
-        | RelativeTo(source, dx, _, reference) -> solverX.Add(var source == var reference +. dx)
-        | Between(source, reference1, reference2) -> solverX.Add(var source == (var reference1 + var reference2) /. 2)
+        | At(source, x, _) -> solverX.Add(var source =. real x)
+        | RelativeTo(source, dx, _, reference) -> solverX.Add(var source =. var reference +. dx)
+        | Between(source, reference1, reference2) -> solverX.Add(var source =. (var reference1 + var reference2) /. 2)
 
     let solverY = ctx.MkSolver()
 
     for item in instructions do
         match item with
-        | At(source, _, y) -> solverY.Add(var source == real y)
-        | RelativeTo(source, _, dy, reference) -> solverY.Add(var source == var reference +. dy)
-        | Between(source, reference1, reference2) -> solverY.Add(var source == (var reference1 + var reference2) /. 2)
+        | At(source, _, y) -> solverY.Add(var source =. real y)
+        | RelativeTo(source, _, dy, reference) -> solverY.Add(var source =. var reference +. dy)
+        | Between(source, reference1, reference2) -> solverY.Add(var source =. (var reference1 + var reference2) /. 2)
 
     getValue solverX (var "SHOVEL"), getValue solverY (var "SHOVEL")
 
@@ -80,17 +80,17 @@ let solvePart02 (input: string[]) =
 
     for item in instructions do
         match item with
-        | At(source, x, _) -> solverX.Add(var source == real x)
-        | RelativeTo(source, dx, _, reference) -> solverX.Add(var source == var reference +. dx)
-        | Between(source, reference1, reference2) -> solverX.Add(var source == (var reference1 + var reference2) /. 2)
+        | At(source, x, _) -> solverX.Add(var source =. real x)
+        | RelativeTo(source, dx, _, reference) -> solverX.Add(var source =. var reference +. dx)
+        | Between(source, reference1, reference2) -> solverX.Add(var source =. (var reference1 + var reference2) /. 2)
 
     let solverY = ctx.MkSolver()
 
     for item in instructions do
         match item with
-        | At(source, _, y) -> solverY.Add(var source == real y)
-        | RelativeTo(source, _, dy, reference) -> solverY.Add(var source == var reference +. dy)
-        | Between(source, reference1, reference2) -> solverY.Add(var source == (var reference1 + var reference2) /. 2)
+        | At(source, _, y) -> solverY.Add(var source =. real y)
+        | RelativeTo(source, _, dy, reference) -> solverY.Add(var source =. var reference +. dy)
+        | Between(source, reference1, reference2) -> solverY.Add(var source =. (var reference1 + var reference2) /. 2)
 
     getValue solverX (var "X"), getValue solverY (var "X")
 
