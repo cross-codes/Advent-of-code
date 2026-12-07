@@ -4,6 +4,7 @@
 ## Get latest from `dotnet new gitignore`
 
 Inputs
+Packages
 
 # dotenv files
 .env
