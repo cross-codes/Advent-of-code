@@ -1,0 +1,15 @@
+@input_1
+Seed: abcde
+Password start: 60
+Password length: 8
+
+@expected_1
+dceacbed
+
+@input_2
+Seed: abcde
+Password start: 60
+Password length: 8
+
+@expected_2
+edebcaac
