@@ -1,5 +1,8 @@
+namespace AOC2026.Utils
+
 open System
 open System.Text
+
 
 module rec AppendRope =
     type Rope =

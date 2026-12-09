@@ -4,7 +4,7 @@
 
 open System
 open System.Text
-open AppendRope
+open AOC2026.Utils
 
 let solvePart01 (input: string array) =
     let parameters = input |> Array.map (String.filter (Char.IsWhiteSpace >> not))
