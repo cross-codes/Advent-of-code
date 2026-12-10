@@ -3,8 +3,10 @@
 open System
 open System.Diagnostics
 open System.IO
+open System.Runtime
 open System.Text
 open System.Text.RegularExpressions
+open System.Threading
 open AOC.Core.Utils
 
 type private TestCase =
@@ -174,9 +176,19 @@ let private writeColored (color: ConsoleColor) (text: string) =
     Console.ResetColor()
 
 let private executeSingle (label: string) (expected: string option) (compute: unit -> obj) =
-    let start = Stopwatch.GetTimestamp()
-    let actualObj = compute ()
-    let elapsed = Stopwatch.GetElapsedTime start
+    GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking = true, compacting = true)
+
+    let previousMode = GCSettings.LatencyMode
+    GCSettings.LatencyMode <- GCLatencyMode.Batch
+
+    let actualObj, elapsed =
+        try
+            let start = Stopwatch.GetTimestamp()
+            let res = compute ()
+            res, Stopwatch.GetElapsedTime start
+        finally
+            GCSettings.LatencyMode <- previousMode
+
     let actual = string actualObj
 
     match expected with
@@ -190,6 +202,9 @@ let private executeSingle (label: string) (expected: string option) (compute: un
 
 let runWithUnmodifiedInput (solvePart01: string -> 'a) (solvePart02: string -> 'b) =
     Console.OutputEncoding <- UTF8Encoding false
+    let cores = Environment.ProcessorCount
+    ThreadPool.SetMinThreads(cores, cores) |> ignore
+
     let _, day, scriptArgs = resolveScriptAndDay ()
     let opts = parseOptions scriptArgs
 

@@ -19,19 +19,18 @@ static string FormatElapsed(TimeSpan elapsed) =>
 
 static int RunFile(string label, string filePath, ReadOnlySpan<string> extraArgs)
 {
-    bool hasExplicitMode = extraArgs.Contains("--samples") || extraArgs.Contains("--input");
+    string[] cleanArgs = [.. extraArgs.ToArray().Where(a => a != "--all")];
+    bool hasExplicitMode = cleanArgs.Contains("--samples") || cleanArgs.Contains("--input");
 
     if (!hasExplicitMode)
     {
-        string[] baseArgs = [.. extraArgs.ToArray().Where(a => a != "--all")];
-
-        int sampleExit = RunSinglePass($"{label} [samples]", filePath, [.. baseArgs, "--samples"], defineSamples: true);
+        int sampleExit = RunSinglePass($"{label} [samples]", filePath, [.. cleanArgs, "--samples"], defineSamples: true);
         if (sampleExit != 0) return sampleExit;
 
-        return RunSinglePass($"{label} [input]", filePath, [.. baseArgs, "--input"], defineSamples: false);
+        return RunSinglePass($"{label} [input]", filePath, [.. cleanArgs, "--input"], defineSamples: false);
     }
 
-    return RunSinglePass(label, filePath, extraArgs, defineSamples: extraArgs.Contains("--samples"));
+    return RunSinglePass(label, filePath, cleanArgs, defineSamples: cleanArgs.Contains("--samples"));
 }
 
 static int RunSinglePass(string label, string filePath, ReadOnlySpan<string> runArgs, bool defineSamples)
@@ -40,19 +39,42 @@ static int RunSinglePass(string label, string filePath, ReadOnlySpan<string> run
     bool isFsharp = filePath.EndsWith(".fsx", StringComparison.OrdinalIgnoreCase);
 
     List<string> dotnetArgs = isFsharp
-        ? [.. defineSamples ? (string[])["fsi", "--define:SAMPLE_RUN"] : ["fsi"], filePath, .. runArgs]
-        : [.. defineSamples ? (string[])["run", "-p:DefineConstants=SAMPLE_RUN"] : ["run"], filePath, "--", .. runArgs];
+        ? [
+            "fsi", "--nologo", "--optimize+", "--debug-", "--tailcalls+",
+            "--define:RELEASE",
+            .. defineSamples ? (string[])["--define:SAMPLE_RUN"] : [],
+            filePath, .. runArgs
+          ]
+        : [
+            "run", "-c", "Release",
+            defineSamples ? "-p:DefineConstants=RELEASE;SAMPLE_RUN" : "-p:DefineConstants=RELEASE",
+            filePath, "--", .. runArgs
+          ];
 
     ProcessStartInfo psi = new("dotnet", dotnetArgs);
 
+    psi.Environment["DOTNET_gcServer"] = "1";
+    psi.Environment["DOTNET_GCDynamicAdaptationMode"] = "0";
+    psi.Environment["DOTNET_GCConserveMemory"] = "0";
+    psi.Environment["DOTNET_TieredCompilation"] = "1";
+    psi.Environment["DOTNET_TieredPGO"] = "1";
+
     using var proc = Process.Start(psi)!;
+    try
+    {
+        proc.PriorityClass = ProcessPriorityClass.High;
+    }
+    catch
+    {
+        // Ignore if OS permissions prevent raising process priority
+    }
+
     proc.WaitForExit();
     TimeSpan elapsed = Stopwatch.GetElapsedTime(start);
 
     Console.WriteLine($"[TIME] {label} (process): {FormatElapsed(elapsed)}");
     return proc.ExitCode;
 }
-
 
 bool runAllDays = false;
 string? dayTarget = null;
