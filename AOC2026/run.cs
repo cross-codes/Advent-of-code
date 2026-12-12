@@ -66,7 +66,22 @@ static int RunSinglePass(string label, string filePath, ReadOnlySpan<string> run
     }
     catch
     {
-        // Ignore if OS permissions prevent raising process priority
+    }
+
+    ConsoleCancelEventHandler onCancel = (_, e) =>
+        {
+            e.Cancel = true;
+            try { proc.Kill(entireProcessTree: true); } catch { }
+        };
+
+    Console.CancelKeyPress += onCancel;
+    try
+    {
+        proc.WaitForExit();
+    }
+    finally
+    {
+        Console.CancelKeyPress -= onCancel;
     }
 
     proc.WaitForExit();
