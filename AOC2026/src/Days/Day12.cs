@@ -11,7 +11,7 @@ static long SolvePart01(string input)
     var rooms = GetRoomGrids();
 
     List<Dictionary<char, Dictionary<Movement, long>>> roomToShortestPathsForExpansion = [];
-    for (int i = 0; i <= 10; i++)
+    for (int i = 0; i <= 9; i++)
     {
         Dictionary<char, Dictionary<Movement, long>> roomToShortestMundanePaths = [];
         foreach (var (roomName, (rec, @base)) in rooms)
