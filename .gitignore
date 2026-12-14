@@ -5,6 +5,7 @@
 
 Inputs
 Packages
+.dylib
 
 # dotenv files
 .env
